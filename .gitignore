@@ -1,0 +1,15 @@
+# dependencies
+node_modules/
+.vercel/
+
+# build output
+dist/
+.vite/
+*.tsbuildinfo
+
+# local env / OS files
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

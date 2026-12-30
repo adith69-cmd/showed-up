@@ -1,0 +1,17 @@
+{
+  "name": "Showed Up",
+  "short_name": "Showed Up",
+  "description": "The fitness app where showing up is the win — and your friends are the witnesses.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050706",
+  "theme_color": "#050706",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
