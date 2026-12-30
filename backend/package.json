@@ -1,0 +1,11 @@
+{
+  "name": "showed-up-backend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Stage 0 stub API for Showed Up. Zero dependencies; frontend is local-first.",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  }
+}

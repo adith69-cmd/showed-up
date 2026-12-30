@@ -1,0 +1,585 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    background-color: #050706;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply min-h-dvh bg-app font-sans text-body text-cream antialiased;
+    margin: 0;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: #b7ff00;
+    color: #101800;
+  }
+
+  :focus-visible {
+    outline: 2px solid #b7ff00;
+    outline-offset: 3px;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer components {
+  /* Cards: 18px radius, 18px padding, #0E1410 → #151F16, 1px white @ 9%. */
+  .card {
+    @apply rounded-card border border-line bg-card-gradient p-[18px] shadow-card;
+  }
+
+  /* Main button: lime, dark text, full width, 54px tall, 14px radius. */
+  .btn-primary {
+    @apply inline-flex h-[54px] w-full items-center justify-center gap-2 rounded-[14px] bg-lime px-5 text-[15px] font-bold text-ink shadow-btn-lime transition duration-150 hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70 disabled:shadow-none disabled:hover:brightness-100 disabled:active:scale-100;
+  }
+
+  /* Small action: lime pill. 44px min height keeps it thumb-friendly. */
+  .btn-pill {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-lime px-4 text-caption font-bold text-ink shadow-btn-lime transition duration-150 hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none disabled:hover:brightness-100 disabled:active:scale-100;
+  }
+
+  /* Secondary button: dark translucent, light text, thin border. */
+  .btn-secondary {
+    @apply inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[14px] border border-line bg-white/[0.04] px-5 text-body font-semibold text-cream transition duration-150 hover:border-white/[0.16] hover:bg-white/[0.07] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-line disabled:hover:bg-white/[0.04] disabled:active:scale-100;
+  }
+
+  .eyebrow {
+    @apply text-caption-sm font-bold uppercase tracking-[0.16em] text-muted;
+  }
+
+  /* Text inputs: dark translucent field, thin border, lime focus. */
+  .input {
+    @apply h-[52px] w-full rounded-[14px] border border-line bg-black/25 px-4 text-body font-semibold text-cream placeholder:text-muted/60 transition focus:border-lime/50 focus:outline-none;
+  }
+
+  .textarea {
+    @apply w-full resize-none rounded-[14px] border border-line bg-black/25 px-4 py-3 text-body text-cream placeholder:text-muted/60 transition focus:border-lime/50 focus:outline-none;
+  }
+
+  /* ---------- Pixel Bot (Stage 3) ---------- */
+  .pixel-bot {
+    --bot-size: 96px;
+    position: relative;
+    display: inline-block;
+    width: var(--bot-size);
+    height: var(--bot-size);
+    flex-shrink: 0;
+    line-height: 0;
+  }
+
+  .pixel-bot-squish {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 100%;
+  }
+
+  .pixel-bot-squish--on {
+    animation: bot-squish 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .pixel-bot-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    transform-origin: 50% 100%;
+  }
+
+  /* Pausable: offscreen bots stop animating (JS toggles the class via IntersectionObserver). */
+  .pixel-bot--paused *,
+  .pixel-bot--paused *::before,
+  .pixel-bot--paused *::after {
+    animation-play-state: paused !important;
+  }
+
+  .pixel-bot-burst {
+    position: absolute;
+    inset: 14%;
+    z-index: 0;
+    border: 2px solid rgba(183, 255, 0, 0.55);
+    border-radius: 9999px;
+    opacity: 0;
+    pointer-events: none;
+    animation: bot-burst 1.5s ease-out infinite;
+  }
+
+  .pixel-bot-zzz {
+    position: absolute;
+    top: -8%;
+    right: -16%;
+    z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    font-weight: 800;
+    line-height: 1;
+    font-size: calc(var(--bot-size) * 0.17);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .pixel-bot-z {
+    display: inline-block;
+    opacity: 0.9;
+  }
+
+  .pixel-bot-z:nth-child(1) {
+    color: #b7ff00;
+    font-size: 0.78em;
+  }
+
+  .pixel-bot-z:nth-child(2) {
+    color: #f4f7f2;
+    font-size: 1em;
+    margin-top: -0.14em;
+  }
+
+  .pixel-bot-z:nth-child(3) {
+    color: #f4f7f2;
+    font-size: 1.22em;
+    margin-top: -0.28em;
+  }
+
+  .pixel-bot-confetti {
+    position: absolute;
+    z-index: 2;
+    width: calc(var(--bot-size) * 0.055);
+    height: calc(var(--bot-size) * 0.055);
+    border-radius: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Mood motion — CSS only. */
+  .pixel-bot--waiting .pixel-bot-art {
+    animation: bot-bob 2s ease-in-out infinite;
+  }
+
+  .pixel-bot--impatient .pixel-bot-art {
+    animation: bot-sway 1.7s ease-in-out infinite;
+  }
+
+  .pixel-bot--impatient .pixel-bot-foot {
+    animation: bot-foot-tap 1.2s ease-in-out infinite;
+  }
+
+  .pixel-bot--happy .pixel-bot-art {
+    animation: bot-bob 2.2s ease-in-out infinite;
+  }
+
+  .pixel-bot--happy .pixel-bot-blink {
+    animation: bot-blink 4s linear infinite;
+  }
+
+  .pixel-bot--hype .pixel-bot-art {
+    filter: drop-shadow(0 0 6px rgba(183, 255, 0, 0.3));
+    animation: bot-bounce 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite;
+  }
+
+  .pixel-bot--comeback .pixel-bot-art {
+    filter: drop-shadow(0 0 9px rgba(183, 255, 0, 0.42));
+    animation: bot-bounce 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite;
+  }
+
+  .pixel-bot--sus .pixel-bot-glance {
+    animation: bot-glance 3.8s ease-in-out infinite;
+  }
+
+  .pixel-bot--angry .pixel-bot-art {
+    animation: bot-jitter 0.16s linear infinite;
+  }
+
+  .pixel-bot--angry .pixel-bot-steam {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: bot-steam 0.95s ease-out infinite;
+    animation-delay: var(--d, 0s);
+  }
+
+  .pixel-bot--sad .pixel-bot-art {
+    animation: bot-droop 3.8s ease-in-out infinite;
+  }
+
+  .pixel-bot--sad .pixel-bot-tear {
+    animation: bot-tear 2.4s ease-in infinite;
+  }
+
+  .pixel-bot--resting .pixel-bot-art {
+    animation: bot-breathe 3.6s ease-in-out infinite;
+  }
+
+  .pixel-bot--resting .pixel-bot-z {
+    animation: bot-z 2.4s ease-in-out infinite;
+    animation-delay: var(--d, 0s);
+  }
+
+  .pixel-bot--hype .pixel-bot-sparkle,
+  .pixel-bot--comeback .pixel-bot-sparkle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: bot-sparkle 1.1s ease-in-out infinite;
+    animation-delay: var(--d, 0s);
+  }
+
+  .pixel-bot--comeback .pixel-bot-confetti {
+    animation: bot-confetti 1.5s ease-out infinite;
+    animation-delay: var(--d, 0s);
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ring-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Pixel Bot keyframes: cheap, transform/opacity only. */
+@keyframes bot-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5%);
+  }
+}
+
+@keyframes bot-bounce {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(0.96);
+  }
+  40% {
+    transform: translateY(-9%) scaleY(1.03);
+  }
+  65% {
+    transform: translateY(-6%) scaleY(1);
+  }
+}
+
+@keyframes bot-sway {
+  0%,
+  100% {
+    transform: rotate(-1.8deg);
+  }
+  50% {
+    transform: rotate(1.8deg);
+  }
+}
+
+@keyframes bot-foot-tap {
+  0%,
+  8%,
+  16%,
+  24%,
+  36%,
+  100% {
+    transform: translateY(0);
+  }
+  4%,
+  12%,
+  20%,
+  28% {
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes bot-blink {
+  0%,
+  91%,
+  100% {
+    opacity: 1;
+  }
+  93%,
+  96% {
+    opacity: 0;
+  }
+}
+
+@keyframes bot-glance {
+  0%,
+  18%,
+  82%,
+  100% {
+    transform: translateX(0);
+  }
+  30%,
+  68% {
+    transform: translateX(1px);
+  }
+}
+
+@keyframes bot-jitter {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  20% {
+    transform: translate(-1.4%, 0.6%) rotate(-1.4deg);
+  }
+  40% {
+    transform: translate(1.4%, -0.6%) rotate(1.4deg);
+  }
+  60% {
+    transform: translate(-1.2%, 0.3%) rotate(-1deg);
+  }
+  80% {
+    transform: translate(1.2%, 0.4%) rotate(1deg);
+  }
+}
+
+@keyframes bot-steam {
+  0% {
+    transform: translateY(0.5px) scale(0.7);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-2px) scale(1.25);
+    opacity: 0;
+  }
+}
+
+@keyframes bot-droop {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(3%) rotate(-1.5deg);
+  }
+}
+
+@keyframes bot-tear {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(2px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(3px);
+    opacity: 0;
+  }
+}
+
+@keyframes bot-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: translateY(-1.5%) scale(1.035, 1.025);
+  }
+}
+
+@keyframes bot-sparkle {
+  0%,
+  100% {
+    transform: scale(0.4);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+
+@keyframes bot-burst {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes bot-confetti {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg) scale(0.5);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--dx, 0) * var(--bot-size)), calc(var(--dy, 0) * var(--bot-size)))
+      rotate(var(--rot, 180deg)) scale(1);
+  }
+}
+
+@keyframes bot-z {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0.25em) scale(0.7);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0.18em, -0.4em) scale(1.1);
+  }
+}
+
+@keyframes bot-squish {
+  0% {
+    transform: scale(1, 1);
+  }
+  35% {
+    transform: scale(1.14, 0.84) translateY(3%);
+  }
+  65% {
+    transform: scale(0.94, 1.08) translateY(-2%);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@layer utilities {
+  .animate-bubble-in {
+    animation: bubble-in 220ms ease-out both;
+  }
+
+  .animate-sheet-up {
+    animation: sheet-up 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .animate-fade-in {
+    animation: fade-in 180ms ease-out;
+  }
+
+  .animate-pop-in {
+    animation: pop-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-rise-in {
+    animation: rise-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-ring-glow {
+    animation: ring-glow 2.4s ease-in-out infinite;
+  }
+
+  .animate-toast-in {
+    animation: toast-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
